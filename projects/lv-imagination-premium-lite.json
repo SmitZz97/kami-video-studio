@@ -5,16 +5,85 @@
   "premiumMode": "lite",
   "subtitles": true,
   "brand": "KAMI PARFUM",
-  "cta": "Доступен к заказу",
-  "telegram": "@parfumkami",
-  "credit": "Ролик магазина KAMI PARFUM",
+  "cta": "KAMI PARFUM",
+  "telegram": "",
+  "credit": "",
   "assets": {},
-  "mix": { "voice": 1, "music": 0.38, "effects": 0.22 },
+  "mix": {
+    "voice": 1,
+    "music": 0.38,
+    "effects": 0.22
+  },
   "scenes": [
-    { "kind": "reveal", "frames": 90, "text": "Свежесть за гранью воображения", "cue": [8, 81], "camera": "push", "light": true, "productLayer": true },
-    { "kind": "mirror", "frames": 90, "text": "Louis Vuitton Imagination", "cue": [7, 78], "camera": "slide", "transition": 9, "productLayer": true, "reflection": true },
-    { "kind": "notes", "frames": 90, "text": "Бергамот, чёрный чай и амброкс", "cue": [8, 81], "camera": "slide", "transition": 8, "grade": { "exposure": -0.1, "contrast": 1.06, "saturation": 0.82 } },
-    { "kind": "close", "frames": 90, "text": "Элегантность без границ", "cue": [9, 77], "camera": "push", "transition": 8 },
-    { "kind": "end", "frames": 90, "text": "Доступен к заказу в KAMI PARFUM", "cue": [7, 85], "camera": "still", "transition": 10 }
+    {
+      "kind": "reveal",
+      "frames": 90,
+      "text": "Воображение начинается с ощущения",
+      "cue": [
+        6,
+        87
+      ],
+      "camera": "push",
+      "light": true,
+      "productLayer": false,
+      "reflection": false
+    },
+    {
+      "kind": "mirror",
+      "frames": 90,
+      "text": "Лёгкого. Чистого. Свободного",
+      "cue": [
+        6,
+        85
+      ],
+      "camera": "pull",
+      "transition": 9,
+      "productLayer": false,
+      "reflection": false
+    },
+    {
+      "kind": "notes",
+      "frames": 90,
+      "text": "Louis Vuitton Imagination",
+      "cue": [
+        7,
+        84
+      ],
+      "camera": "slide",
+      "transition": 8,
+      "grade": {
+        "exposure": -0.1,
+        "contrast": 1.06,
+        "saturation": 0.82
+      },
+      "productLayer": false,
+      "reflection": false
+    },
+    {
+      "kind": "close",
+      "frames": 90,
+      "text": "Аромат безупречного вкуса",
+      "cue": [
+        7,
+        84
+      ],
+      "camera": "push",
+      "transition": 8,
+      "productLayer": false,
+      "reflection": false
+    },
+    {
+      "kind": "end",
+      "frames": 90,
+      "text": "KAMI PARFUM",
+      "cue": [
+        10,
+        76
+      ],
+      "camera": "still",
+      "transition": 10,
+      "productLayer": false,
+      "reflection": false
+    }
   ]
 }

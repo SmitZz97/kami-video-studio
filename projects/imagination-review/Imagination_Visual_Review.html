@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imagination · монтажная проба KAMI PARFUM</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.55 system-ui, sans-serif; }
+    body { margin: 0; background: #111820; color: #e8edf3; }
+    main { max-width: 920px; margin: auto; padding: 30px 20px; }
+    h1 { font: 42px/1.1 Georgia, serif; margin: 0 0 14px; }
+    p { color: #d0dae6; }
+    .layout { display: grid; grid-template-columns: minmax(240px, 330px) 1fr; gap: 28px; align-items: start; }
+    canvas { width: 100%; aspect-ratio: 9 / 16; background: #171e28; border: 1px solid #414d5c; }
+    .controls, label { display: grid; gap: 8px; }
+    .controls { gap: 15px; }
+    input, button { font: inherit; max-width: 100%; }
+    button { border: 1px solid #6f879d; background: #283d50; color: inherit; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button[aria-pressed="true"] { background: #b8d5ec; color: #142232; }
+    .toggle { display: flex; align-items: center; }
+    #status { min-height: 24px; }
+    @media (max-width: 650px) { .layout { grid-template-columns: 1fr; } canvas { max-width: 330px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Louis Vuitton Imagination</h1>
+  <p>Монтажная проба для согласования · 15 секунд · 9:16</p>
+  <div class="layout">
+    <canvas width="1080" height="1920" aria-label="Кадр монтажной пробы"></canvas>
+    <div class="controls">
+      <label>Оригинал фото флакона<input id="bottle" type="file" accept="image/*"></label>
+      <label>Оригинал логотипа<input id="logo" type="file" accept="image/*"></label>
+      <label>Музыкальная проба WAV (по желанию)<input id="music" type="file" accept="audio/*"></label>
+      <p>Файлы открываются только в этом окне. Фото и логотип сохраняют пропорции. В кадре с водой используется участок отражающей поверхности исходной фотографии.</p>
+      <nav aria-label="Кадры"></nav>
+      <button id="play" disabled>Воспроизвести 15 секунд</button>
+      <label>Позиция<input id="position" type="range" min="0" max="449" value="0" disabled></label>
+      <label class="toggle"><input id="captions" type="checkbox"> Показать текст реплик</label>
+      <p id="status" role="status">Выберите оба оригинальных изображения.</p>
+      <p>Реплики доступны как текст. Голосовая дорожка пока ожидает согласования.</p>
+    </div>
+  </div>
+</main>
+<script>
+  const canvas = document.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  const position = document.querySelector('#position');
+  const play = document.querySelector('#play');
+  const captions = document.querySelector('#captions');
+  const status = document.querySelector('#status');
+  const width = canvas.width;
+  const height = canvas.height;
+  const images = {};
+  const changes = {};
+  const soundtrack = new Audio();
+  let soundtrackUrl;
+  let frame = 0;
+  let running = false;
+  let startedAt = 0;
+  const scenes = [
+    { label: 'Небо', text: 'Воображение начинается с ощущения' },
+    { label: 'Крупный план', text: 'Лёгкого. Чистого. Свободного' },
+    { label: 'Вода и свет', text: 'Louis Vuitton Imagination' },
+    { label: 'Главный кадр', text: 'Аромат безупречного вкуса' },
+    { label: 'Финал', text: 'KAMI PARFUM' },
+  ];
+  const nav = document.querySelector('nav');
+  scenes.forEach(({ label }, index) => {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.disabled = true;
+    button.addEventListener('click', () => {
+      stop();
+      show(index * 90 + 43);
+    });
+    nav.append(button);
+  });
+
+  function ease(value) {
+    return (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, value)))) / 2;
+  }
+
+  function photo(image, centerX, centerY, heightFraction) {
+    const cropHeight = Math.min(image.naturalHeight * heightFraction, image.naturalWidth * height / width);
+    const cropWidth = cropHeight * width / height;
+    const cropX = Math.max(0, Math.min(image.naturalWidth - cropWidth, image.naturalWidth * centerX - cropWidth / 2));
+    const cropY = Math.max(0, Math.min(image.naturalHeight - cropHeight, image.naturalHeight * centerY - cropHeight / 2));
+    context.drawImage(image, cropX, cropY, cropWidth, cropHeight, 0, 0, width, height);
+  }
+
+  function shot(index, localFrame) {
+    const t = ease(localFrame / 89);
+    if (index === 0) photo(images.bottle, 0.5, 0.51, 0.99 - 0.07 * t);
+    if (index === 1) photo(images.bottle, 0.503, 0.49 + 0.015 * t, 0.68 + 0.08 * t);
+    if (index === 2) photo(images.bottle, 0.79 + 0.035 * t, 0.78 + 0.025 * t, 0.48);
+    if (index === 3) photo(images.bottle, 0.503, 0.51, 0.97 - 0.10 * t);
+    if (index === 4) {
+      const burgundy = context.createLinearGradient(0, 0, width, height);
+      burgundy.addColorStop(0, '#47101f');
+      burgundy.addColorStop(0.5, '#210810');
+      burgundy.addColorStop(1, '#420e1b');
+      context.fillStyle = burgundy;
+      context.fillRect(0, 0, width, height);
+      const scale = Math.min(810 / images.logo.naturalWidth, 820 / images.logo.naturalHeight);
+      const w = images.logo.naturalWidth * scale;
+      const h = images.logo.naturalHeight * scale;
+      context.drawImage(images.logo, (width - w) / 2, (height - h) / 2, w, h);
+    }
+  }
+
+  function show(value) {
+    if (!images.bottle || !images.logo) return;
+    frame = Math.max(0, Math.min(449, value));
+    const index = Math.floor(frame / 90);
+    const local = frame % 90;
+    const blend = index === 4 ? 12 : 8;
+    context.globalAlpha = 1;
+    if (index > 0 && local < blend) {
+      shot(index - 1, 89);
+      context.globalAlpha = ease((local + 1) / blend);
+    }
+    shot(index, local);
+    context.globalAlpha = 1;
+    if (index === 0 && local < 12) {
+      context.fillStyle = `rgba(27,52,72,${0.66*(1-ease(local/12))})`;
+      context.fillRect(0, 0, width, height);
+    }
+    if (captions.checked && local >= 9 && local <= 81 && index !== 4) {
+      context.font = '44px Georgia, serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      const text = scenes[index].text;
+      const textWidth = Math.min(width - 130, context.measureText(text).width + 58);
+      context.fillStyle = '#0c1928aa';
+      context.fillRect((width-textWidth)/2, 1625, textWidth, 87);
+      context.fillStyle = '#f6f4ef';
+      context.fillText(text, width/2, 1668, width-188);
+    }
+    position.value = frame;
+    status.textContent = `${(frame/30).toFixed(2).replace('.', ',')} с · ${scenes[index].text}`;
+    [...nav.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  }
+
+  function stop() {
+    running = false;
+    soundtrack.pause();
+    play.textContent = 'Воспроизвести 15 секунд';
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const next = Math.floor((now - startedAt) * 30 / 1000);
+    show(next);
+    if (next >= 450) { stop(); return; }
+    requestAnimationFrame(loop);
+  }
+
+  for (const role of ['bottle', 'logo']) {
+    document.getElementById(role).addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const revision = Symbol();
+      changes[role] = revision;
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (changes[role] !== revision) return;
+        images[role] = image;
+        const ready = Boolean(images.bottle && images.logo);
+        play.disabled = position.disabled = !ready;
+        for (const button of nav.children) button.disabled = !ready;
+        if (ready) show(frame);
+      } catch {
+        if (changes[role] === revision) status.textContent = 'Этот файл изображения не удалось открыть.';
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    });
+  }
+  document.querySelector('#music').addEventListener('change', event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    stop();
+    if (soundtrackUrl) URL.revokeObjectURL(soundtrackUrl);
+    soundtrackUrl = URL.createObjectURL(file);
+    soundtrack.src = soundtrackUrl;
+    soundtrack.volume = 0.78;
+  });
+  position.addEventListener('input', () => { stop(); show(Number(position.value)); });
+  captions.addEventListener('change', () => show(frame));
+  play.addEventListener('click', () => {
+    if (running) { stop(); return; }
+    show(0);
+    running = true;
+    play.textContent = 'Пауза';
+    if (soundtrackUrl) {
+      soundtrack.currentTime = 0;
+      void soundtrack.play().catch(() => {});
+    }
+    startedAt = performance.now();
+    requestAnimationFrame(loop);
+  });
+</script>
+</body>
+</html>

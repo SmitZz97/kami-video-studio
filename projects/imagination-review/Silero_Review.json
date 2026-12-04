@@ -1,0 +1,39 @@
+{
+  "status": "prepared_inputs_no_audio",
+  "model": "v5_cis_base",
+  "sample_rate": 48000,
+  "tempo": 1,
+  "speakers": ["ru_larisa", "ru_zhadyra", "ru_zara"],
+  "lines": [
+    {
+      "from": 0,
+      "to": 3,
+      "caption": "Воображение начинается с ощущения",
+      "tts": "Воображ+ение начин+ается с ощущ+ения."
+    },
+    {
+      "from": 3,
+      "to": 6,
+      "caption": "Лёгкого. Чистого. Свободного",
+      "tts": "Л+ёгкого. Ч+истого. Своб+одного."
+    },
+    {
+      "from": 6,
+      "to": 9,
+      "caption": "Louis Vuitton Imagination",
+      "tts": "Лу+и Вюитт+он Имажинась+он."
+    },
+    {
+      "from": 9,
+      "to": 12,
+      "caption": "Аромат безупречного вкуса",
+      "tts": "Аром+ат безупр+ечного вк+уса."
+    },
+    {
+      "from": 12,
+      "to": 15,
+      "caption": "KAMI PARFUM",
+      "tts": "К+ами Парф+юм."
+    }
+  ]
+}
