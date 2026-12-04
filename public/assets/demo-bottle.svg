@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850">
+<defs>
+ <linearGradient id="glass"><stop stop-color="#102a42"/><stop offset=".06" stop-color="#8cc9e3"/><stop offset=".13" stop-color="#28526d"/><stop offset=".42" stop-color="#122f47"/><stop offset=".73" stop-color="#3e718f"/><stop offset=".92" stop-color="#1e405a"/><stop offset=".975" stop-color="#aacfe0"/><stop offset="1" stop-color="#0b223a"/></linearGradient>
+ <linearGradient id="liquid" x2="0" y2="1"><stop stop-color="#86d4f9" stop-opacity=".32"/><stop offset="1" stop-color="#40779c" stop-opacity=".65"/></linearGradient>
+ <linearGradient id="metal"><stop stop-color="#151f2a"/><stop offset=".18" stop-color="#576c7d"/><stop offset=".38" stop-color="#162434"/><stop offset=".84" stop-color="#677c8d"/><stop offset="1" stop-color="#111927"/></linearGradient>
+</defs>
+<rect x="219" y="65" width="162" height="122" rx="14" fill="url(#metal)" stroke="#485f72" stroke-width="2"/>
+<ellipse cx="300" cy="68" rx="79" ry="11" fill="#465c6d"/>
+<path d="M232 184H368V225L454 255Q492 267 495 313V666Q495 715 452 723H148Q105 715 105 666V313Q108 267 146 255L232 225Z" fill="url(#glass)" stroke="#9ccce2" stroke-width="3"/>
+<path d="M124 358Q300 374 476 358V662Q476 698 448 703H152Q124 698 124 662Z" fill="url(#liquid)"/>
+<path d="M141 322V653Q141 677 166 682H438M463 331V658" fill="none" stroke="#c2f0ff" stroke-width="3" opacity=".43"/>
+<path d="M148 282Q300 242 452 282M135 706H465" fill="none" stroke="#caf0fc" stroke-width="2" opacity=".58"/>
+<path d="M198 477H402" stroke="#a0cadd" opacity=".5"/>
+<circle cx="300" cy="445" r="4" fill="#d8f3ff"/>
+</svg>

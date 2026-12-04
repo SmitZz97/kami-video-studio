@@ -1,0 +1,41 @@
+{
+  "name": "kami-video-studio",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "build": "vite build",
+    "start": "tsx server/main.ts",
+    "check": "tsc --noEmit",
+    "test": "tsx --test scripts/project.test.ts scripts/voice-qa.test.ts",
+    "render:demo": "tsx scripts/render-demo.ts",
+    "test:browser": "tsx scripts/browser-smoke.ts"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@remotion/bundler": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "express": "5.3.0",
+    "multer": "2.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/multer": "2.3.0",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.65.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  }
+}

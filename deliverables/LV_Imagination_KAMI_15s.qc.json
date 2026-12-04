@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": {
+    "mp4": true,
+    "duration": true,
+    "dimensions": true,
+    "fps": true,
+    "frames": true,
+    "codecs": true
+  },
+  "decoded": true,
+  "black": [],
+  "seconds": 15,
+  "frames": 450,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "audio": {
+    "codec": "aac",
+    "lufs": -14.3,
+    "truePeakDbtp": -1.5,
+    "targetMet": true
+  }
+}

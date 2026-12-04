@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "title": "Louis Vuitton Imagination",
+  "demo": true,
+  "subtitles": true,
+  "telegram": "@parfumkami",
+  "assets": {
+    "bottle": "demo-bottle.svg",
+    "logo": "demo-logo.svg",
+    "music": "demo-music.wav",
+    "voice": "demo-voice.wav"
+  },
+  "scenes": [
+    {
+      "kind": "reveal",
+      "frames": 90,
+      "text": "Свежесть за гранью воображения",
+      "cue": [
+        5,
+        84
+      ]
+    },
+    {
+      "kind": "mirror",
+      "frames": 90,
+      "text": "Louis Vuitton Imagination",
+      "cue": [
+        4,
+        85
+      ]
+    },
+    {
+      "kind": "notes",
+      "frames": 90,
+      "text": "Бергамот, чёрный чай и амброкс",
+      "cue": [
+        4,
+        85
+      ],
+      "background": "demo-notes.svg",
+      "media": "image"
+    },
+    {
+      "kind": "close",
+      "frames": 90,
+      "text": "Элегантность без границ",
+      "cue": [
+        7,
+        80
+      ]
+    },
+    {
+      "kind": "end",
+      "frames": 90,
+      "text": "Доступен к заказу в KAMI PARFUM",
+      "cue": [
+        4,
+        87
+      ]
+    }
+  ],
+  "brand": "KAMI PARFUM",
+  "cta": "Доступен к заказу",
+  "credit": "Ролик магазина KAMI PARFUM"
+}
