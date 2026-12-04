@@ -110,6 +110,7 @@ test('Imagination Lite template is 450 frames and stays blocked until real asset
   const scene = project.scenes[0];
   scene.background = 'photo.png';
   scene.media = 'image';
+  scene.productLayer = true;
   scene.approval = sceneRevision(scene, project);
   assert.equal(sceneApproved(scene, project), true);
   project.assets.bottle = 'product.png';
