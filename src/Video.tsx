@@ -1,4 +1,5 @@
 import React from 'react';
+import { PremiumVideo } from './PremiumVideo';
 import { Subtitles } from './Subtitles';
 import {
   AbsoluteFill,
@@ -264,11 +265,13 @@ export function Video(props: VideoProps) {
         fontFamily: 'Arial, sans-serif',
       }}
     >
-      {scenes.map((scene, i) => (
-        <Sequence key={i} from={scene.start} durationInFrames={scene.frames}>
-          <Shot {...props} scene={scene} />
-        </Sequence>
-      ))}
+      {!project.demo && <PremiumVideo {...props} />}
+      {project.demo &&
+        scenes.map((scene, i) => (
+          <Sequence key={i} from={scene.start} durationInFrames={scene.frames}>
+            <Shot {...props} scene={scene} />
+          </Sequence>
+        ))}
       {audio && project.assets.music && (
         <Audio
           src={assetUrl(assetBase, project.assets.music)}
@@ -286,13 +289,22 @@ export function Video(props: VideoProps) {
                 ),
             );
             return project.assets.voice
-              ? 0.14 + 0.23 * Math.min(1, distance / 9)
-              : 0.37;
+              ? project.mix.music * (0.25 + 0.42 * Math.min(1, distance / 9))
+              : project.mix.music;
           }}
         />
       )}
       {audio && project.assets.voice && (
-        <Audio src={assetUrl(assetBase, project.assets.voice)} volume={0.95} />
+        <Audio
+          src={assetUrl(assetBase, project.assets.voice)}
+          volume={project.mix.voice}
+        />
+      )}
+      {audio && project.assets.effects && (
+        <Audio
+          src={assetUrl(assetBase, project.assets.effects)}
+          volume={project.mix.effects}
+        />
       )}
       {project.demo && (
         <div

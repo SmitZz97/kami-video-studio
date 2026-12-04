@@ -4,23 +4,29 @@ import { ffmpeg } from './process';
 
 export async function mixAudio(project: Project, out: string) {
   const seconds = (duration(project) / FPS).toFixed(9);
-  const { voice, music } = project.assets;
+  const { voice, music, effects } = project.assets;
   const args: string[] = [];
   const filters: string[] = [];
   const stereo = 'aformat=sample_rates=48000:channel_layouts=stereo';
   if (voice) {
     args.push('-i', await locateAsset(voice));
     filters.push(
-      `[0:a]${stereo},acompressor=threshold=0.09:ratio=4:attack=3:release=100,apad,atrim=duration=${seconds}[v]`,
+      `[0:a]${stereo},acompressor=threshold=0.09:ratio=4:attack=3:release=100,volume=${project.mix.voice},apad,atrim=duration=${seconds}[v]`,
     );
   }
   if (music) {
     args.push('-stream_loop', '-1', '-i', await locateAsset(music));
     filters.push(
-      `[${voice ? 1 : 0}:a]${stereo},volume=0.55,atrim=duration=${seconds},afade=t=out:st=${Math.max(0, Number(seconds) - 0.45)}:d=0.45[m]`,
+      `[${voice ? 1 : 0}:a]${stereo},volume=${project.mix.music},atrim=duration=${seconds},afade=t=out:st=${Math.max(0, Number(seconds) - 0.45)}:d=0.45[m]`,
     );
   }
-  if (!voice && !music) {
+  if (effects) {
+    args.push('-i', await locateAsset(effects));
+    filters.push(
+      `[${Number(Boolean(voice)) + Number(Boolean(music))}:a]${stereo},volume=${project.mix.effects},apad,atrim=duration=${seconds}[fx]`,
+    );
+  }
+  if (!voice && !music && !effects) {
     await ffmpeg([
       '-y',
       '-f',
@@ -33,7 +39,7 @@ export async function mixAudio(project: Project, out: string) {
     ]);
     return;
   }
-  let source = voice ? '[v]' : '[m]';
+  let source = voice ? '[v]' : music ? '[m]' : '[fx]';
   if (voice && music) {
     filters.push(
       '[v]asplit=2[sc][spoken]',
@@ -41,6 +47,10 @@ export async function mixAudio(project: Project, out: string) {
       '[spoken][ducked]amix=inputs=2:normalize=0[mix]',
     );
     source = '[mix]';
+  }
+  if (effects && (voice || music)) {
+    filters.push(source + '[fx]amix=inputs=2:normalize=0:duration=first[full]');
+    source = '[full]';
   }
   const target = 'loudnorm=I=-14:TP=-1.7:LRA=7';
   const graph = filters.length ? filters.join(';') + ';' : '';

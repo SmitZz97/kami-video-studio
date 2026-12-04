@@ -8,6 +8,9 @@ import demo from '../projects/demo.json';
 import { projectSchema } from '../src/project';
 import { dataDir, demoDir, exportsDir, initStorage, uploadDir } from './assets';
 import { ffprobe } from './process';
+import { hardware } from './hardware';
+import { sileroConfigured, speechRequest, synthesize } from './silero';
+import { commercialIssues } from '../src/premium';
 import { render } from './render';
 
 const current = join(dataDir, 'project.json');
@@ -64,6 +67,24 @@ export async function start(port = 3000, host = '127.0.0.1') {
       return;
     }
     next();
+  });
+  app.get('/api/hardware', async (_req, res) => res.json(await hardware()));
+  app.get('/api/silero', (_req, res) =>
+    res.json({ configured: sileroConfigured() }),
+  );
+  let synthesizing = false;
+  app.post('/api/silero', async (req, res) => {
+    if (synthesizing) {
+      res.status(409).json({ error: 'Дождитесь окончания синтеза' });
+      return;
+    }
+    const input = speechRequest.parse(req.body);
+    synthesizing = true;
+    try {
+      res.json({ name: await synthesize(input) });
+    } finally {
+      synthesizing = false;
+    }
   });
   app.get('/api/project', async (_req, res) => {
     try {
@@ -133,6 +154,11 @@ export async function start(port = 3000, host = '127.0.0.1') {
       return;
     }
     const project = projectSchema.parse(req.body);
+    const issues = commercialIssues(project);
+    if (issues.length) {
+      res.status(400).json({ error: issues.join('. ') });
+      return;
+    }
     const id = randomUUID();
     const job: Job = { id, progress: 0, state: 'running' };
     const address = server.address();

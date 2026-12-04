@@ -34,6 +34,34 @@ try {
   await page
     .getByRole('heading', { name: 'Louis Vuitton Imagination' })
     .waitFor();
+  const premium = await browser.newPage();
+  await premium.goto(base);
+  await premium
+    .getByRole('button', { name: 'Шаблон Imagination Lite' })
+    .click();
+  await premium.getByText('Premium Lite', { exact: true }).waitFor();
+  assert.ok(
+    await premium.getByRole('button', { name: 'Утвердить сцену' }).isDisabled(),
+  );
+  const still = join(scratch, 'fixture.png');
+  await ffmpeg([
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=navy:s=120x240',
+    '-frames:v',
+    '1',
+    '-threads',
+    '1',
+    still,
+  ]);
+  await premium.getByLabel('Загрузить фон сцены').setInputFiles(still);
+  await premium.getByRole('button', { name: 'Утвердить сцену' }).click();
+  await premium.getByText('Текущая версия утверждена').waitFor();
+  await premium.getByLabel('Камера').selectOption('pull');
+  await premium.getByText('Ожидает утверждения', { exact: true }).waitFor();
+  await premium.close();
   const captions = page.locator('[data-subtitle]');
   const checkBounds = async () => {
     const subtitle = await captions.boundingBox();
@@ -103,13 +131,11 @@ try {
   await page.reload();
   await page.getByRole('heading', { name: 'Проверка KAMI' }).waitFor();
   const short = { ...stored, assets: {}, scenes: [stored.scenes[4]] };
-  await page
-    .getByLabel('Открыть JSON')
-    .setInputFiles({
-      name: 'short.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(short)),
-    });
+  await page.getByLabel('Открыть JSON').setInputFiles({
+    name: 'short.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(short)),
+  });
   await page.getByText('JSON загружен в редактор').waitFor();
   await page.getByRole('button', { name: /Рендер MP4/ }).click();
   const link = page.getByRole('link', { name: /Скачать MP4/ });

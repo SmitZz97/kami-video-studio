@@ -1,3 +1,6 @@
+import imaginationLite from '../projects/lv-imagination-premium-lite.json';
+import { PremiumReview, SceneReview } from './PremiumControls';
+import { commercialIssues } from './premium';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Player, type PlayerRef } from '@remotion/player';
@@ -105,9 +108,11 @@ function App() {
       const body = JSON.stringify(valid.data);
       const headers = { 'Content-Type': 'application/json' };
       await api('/api/project', { method: 'PUT', headers, body });
-      if (render)
+      if (render) {
+        const issues = commercialIssues(valid.data);
+        if (issues.length) throw new Error(issues.join('. '));
         setJob(await api('/api/render', { method: 'POST', headers, body }));
-      else setMessage('JSON сохранён');
+      } else setMessage('JSON сохранён');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -256,7 +261,13 @@ function App() {
             <section className="panel form">
               <div className="panelTitle">
                 <h2>Проект</h2>
-                <span>{project.demo ? 'Демонстрационный режим' : ''}</span>
+                <span>
+                  {project.demo
+                    ? 'Демонстрационный режим'
+                    : project.premiumMode === 'lite'
+                      ? 'Premium Lite'
+                      : 'Premium Video'}
+                </span>
               </div>
               <div className="fields">
                 <label>
@@ -296,12 +307,64 @@ function App() {
                     <input
                       type="checkbox"
                       checked={project.demo}
-                      onChange={(e) => update({ demo: e.target.checked })}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          update({ demo: true });
+                          return;
+                        }
+                        update({
+                          demo: false,
+                          premiumMode: 'lite',
+                          assets: Object.fromEntries(
+                            Object.entries(project.assets).filter(
+                              ([, name]) => !name?.startsWith('demo-'),
+                            ),
+                          ),
+                          scenes: project.scenes.map((s) =>
+                            s.background?.startsWith('demo-')
+                              ? {
+                                  ...s,
+                                  background: undefined,
+                                  media: undefined,
+                                  approval: undefined,
+                                }
+                              : s,
+                          ),
+                        });
+                      }}
                     />{' '}
                     Маркировка демо
                   </label>
                 </div>
+                {!project.demo && (
+                  <label>
+                    Режим монтажа
+                    <select
+                      value={project.premiumMode}
+                      onChange={(e) =>
+                        update({
+                          premiumMode: e.target.value as Project['premiumMode'],
+                        })
+                      }
+                    >
+                      <option value="lite">Premium Lite · фото и видео</option>
+                      <option value="video">
+                        Premium Video · внешние клипы
+                      </option>
+                    </select>
+                  </label>
+                )}
                 <div className="json">
+                  <button
+                    onClick={() => {
+                      setProject(projectSchema.parse(imaginationLite));
+                      setIndex(0);
+                      setMessage('Шаблон Imagination открыт');
+                      setError('');
+                    }}
+                  >
+                    Шаблон Imagination Lite
+                  </button>
                   <button onClick={downloadConfig}>Скачать JSON</button>
                   <label className="fileButton">
                     Открыть JSON
@@ -402,14 +465,23 @@ function App() {
                 </div>
                 <div className="asset">
                   <span>
-                    Фон сцены<small>{displayName(scene.background)}</small>
+                    {project.demo || project.premiumMode === 'lite'
+                      ? 'Фон сцены'
+                      : 'Видеоклип сцены'}
+                    <small>{displayName(scene.background)}</small>
                   </span>
                   <label className="fileButton">
                     Загрузить
                     <input
                       aria-label="Загрузить фон сцены"
                       type="file"
-                      accept={picture + ',' + motion}
+                      accept={
+                        project.demo
+                          ? picture + ',' + motion
+                          : project.premiumMode === 'lite'
+                            ? picture + ',.mp4,.webm'
+                            : '.mp4,.webm'
+                      }
                       disabled={!!busy}
                       onChange={(e) => {
                         const f = e.target.files?.[0];
@@ -420,6 +492,9 @@ function App() {
                               media: /\.(mp4|mov|webm)$/i.test(name)
                                 ? 'video'
                                 : 'image',
+                              ...(/\.(mp4|mov|webm)$/i.test(name)
+                                ? { productLayer: false, reflection: false }
+                                : {}),
                             }),
                           );
                         e.target.value = '';
@@ -440,6 +515,14 @@ function App() {
                     </button>
                   )}
                 </div>
+                {!project.demo && (
+                  <SceneReview
+                    project={project}
+                    index={index}
+                    update={update}
+                    changeScene={changeScene}
+                  />
+                )}
               </div>
             </section>
             <section className="panel form">
@@ -449,10 +532,17 @@ function App() {
               <div className="fields assets">
                 {(
                   [
-                    ['bottle', 'Фото флакона', picture],
+                    [
+                      'bottle',
+                      project.demo
+                        ? 'Фото флакона'
+                        : 'Референс флакона / фото ChatGPT',
+                      picture,
+                    ],
                     ['logo', 'Логотип', picture],
                     ['voice', 'Озвучка', sound],
                     ['music', 'Музыка', sound],
+                    ['effects', 'Звуковые эффекты', sound],
                   ] as const
                 ).map(([key, label, accept]) => (
                   <div className="asset" key={key}>
@@ -476,6 +566,15 @@ function App() {
                                   p && {
                                     ...p,
                                     assets: { ...p.assets, [key]: name },
+                                    ...(key === 'bottle'
+                                      ? { productPhotoConfirmed: false }
+                                      : {}),
+                                    ...(key === 'voice'
+                                      ? {
+                                          voiceSource: undefined,
+                                          voiceApproval: undefined,
+                                        }
+                                      : {}),
                                   },
                               ),
                             );
@@ -489,6 +588,9 @@ function App() {
                         onClick={() =>
                           update({
                             assets: { ...project.assets, [key]: undefined },
+                            ...(key === 'bottle'
+                              ? { productPhotoConfirmed: false }
+                              : {}),
                           })
                         }
                       >
@@ -497,8 +599,23 @@ function App() {
                     )}
                   </div>
                 ))}
+                {!project.demo && project.assets.bottle && (
+                  <img
+                    className="material-reference"
+                    alt="Референс флакона"
+                    src={'/assets/' + encodeURIComponent(project.assets.bottle)}
+                  />
+                )}
               </div>
             </section>
+            {!project.demo && (
+              <PremiumReview
+                project={project}
+                index={index}
+                update={update}
+                changeScene={changeScene}
+              />
+            )}
           </div>
         </div>
       </main>

@@ -7,6 +7,7 @@ import { duration, FPS, type Project } from '../src/project';
 import { checkAssets } from './assets';
 import { mixAudio } from './audio';
 import { ffmpeg } from './process';
+import { assertCommercialReady } from './premium';
 import { quality } from './quality';
 
 let bundled: Promise<string> | undefined;
@@ -26,6 +27,7 @@ export async function render(
   output: string,
   progress = (_: number) => {},
 ) {
+  await assertCommercialReady(project);
   await checkAssets(project);
   output = resolve(output);
   const work = await mkdtemp(join(tmpdir(), 'kami-video-'));
@@ -50,7 +52,10 @@ export async function render(
       crf: 18,
       pixelFormat: 'yuv420p',
       muted: true,
-      concurrency: Number(process.env.RENDER_CONCURRENCY || 2),
+      concurrency: Number(
+        process.env.RENDER_CONCURRENCY ||
+          (!project.demo && project.premiumMode === 'lite' ? 1 : 2),
+      ),
       browserExecutable,
       outputLocation: silent,
       onProgress: ({ progress: p }) => progress(Math.round(p * 85)),
@@ -86,7 +91,9 @@ export async function render(
     if (!report.passed)
       throw new Error(`Проверка видео не пройдена: ${JSON.stringify(report)}`);
     if (
-      (project.assets.voice || project.assets.music) &&
+      (project.assets.voice ||
+        project.assets.music ||
+        project.assets.effects) &&
       !report.audio.targetMet
     ) {
       throw new Error(

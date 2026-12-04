@@ -12,6 +12,20 @@ const scene = z
     cue: z.tuple([z.number().int().nonnegative(), z.number().int().positive()]),
     background: asset.optional(),
     media: z.enum(['image', 'video']).optional(),
+    trim: z.number().int().min(0).max(108000).default(0),
+    transition: z.number().int().min(0).max(24).default(8),
+    grade: z
+      .object({
+        exposure: z.number().min(-1).max(1),
+        contrast: z.number().min(0.75).max(1.35),
+        saturation: z.number().min(0).max(1.5),
+      })
+      .default({ exposure: 0, contrast: 1, saturation: 1 }),
+    camera: z.enum(['push', 'pull', 'slide', 'still']).default('push'),
+    light: z.boolean().default(false),
+    productLayer: z.boolean().default(false),
+    reflection: z.boolean().default(false),
+    approval: z.string().max(1500).optional(),
   })
   .refine(
     ({ cue, frames }) => cue[0] < cue[1] && cue[1] <= frames,
@@ -27,6 +41,8 @@ export const projectSchema = z
     version: z.literal(1),
     title: z.string().trim().min(1).max(72),
     demo: z.boolean(),
+    premiumMode: z.enum(['video', 'lite']).default('video'),
+    productPhotoConfirmed: z.boolean().default(false),
     subtitles: z.boolean(),
     telegram: z.string().max(32),
     brand: z.string().trim().min(1).max(38).default('KAMI PARFUM'),
@@ -37,7 +53,27 @@ export const projectSchema = z
       logo: asset.optional(),
       voice: asset.optional(),
       music: asset.optional(),
+      effects: asset.optional(),
     }),
+    voiceSource: z.enum(['recording', 'silero-cis', 'elevenlabs']).optional(),
+    voiceApproval: z.string().max(17000).optional(),
+    licenses: z
+      .record(
+        asset,
+        z.object({
+          terms: z.string().trim().max(150),
+          evidence: z.string().trim().max(300),
+        }),
+      )
+      .default({}),
+    rightsConfirmed: z.boolean().default(false),
+    mix: z
+      .object({
+        voice: z.number().min(0).max(1),
+        music: z.number().min(0).max(1),
+        effects: z.number().min(0).max(1),
+      })
+      .default({ voice: 1, music: 0.55, effects: 0.65 }),
     scenes: z.array(scene).min(1).max(20),
   })
   .superRefine((project, ctx) => {
